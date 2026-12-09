@@ -75,7 +75,7 @@ lake build
 | “不超过 k 次跳跃能跳到” | `ReachableAny a b k P`，其中 `jia.length + yi.length ≤ k` |
 | (1) 中的 `k ≤ √((a²+b²)/2) − 100` | `2 * ((k:ℤ) + 100) ^ 2 ≤ a ^ 2 + b ^ 2` |
 | (2) 中的 `k ≤ √2·a(a+b)/√(a²+2ab−b²) − 100` | `((k:ℤ) + 100) ^ 2 * (a^2 + 2*a*b - b^2) ≤ 2 * a^2 * (a+b)^2` |
-| 点 `Q` 距原点 `≤ √(a²+b²)` | `Q.1 ^ 2 + Q.2 ^ 2 ≤ a ^ 2 + b ^ 2` |
+| 点 `Q` 距原点 `< √(a²+b²)` | `Q.1 ^ 2 + Q.2 ^ 2 < a ^ 2 + b ^ 2` |
 | `a, b` 一奇一偶 | `OneOddOneEven a b`，即 `(Odd a ∧ Even b) ∨ (Even a ∧ Odd b)` |
 
 几点说明：
@@ -89,7 +89,7 @@ lake build
   下都等价地写成整数不等式（两边非负、平方可逆）：
   `k ≤ √((a²+b²)/2) − 100 ⇔ 2(k+100)² ≤ a²+b²`；
   `k ≤ √2·a(a+b)/√(a²+2ab−b²) − 100 ⇔ (k+100)²(a²+2ab−b²) ≤ 2a²(a+b)²`；
-  `dist(Q,0) ≤ √(a²+b²) ⇔ Q₁²+Q₂² ≤ a²+b²`。
+  `dist(Q,0) < √(a²+b²) ⇔ Q₁²+Q₂² < a²+b²`。
   因此第 3 题的陈述里不出现实数；`Problem3.lean` 自身也不导入任何 Mathlib 模块
   （只依赖 `Cmo2026.Defs`）。
 
@@ -98,8 +98,7 @@ lake build
 | 原题表述 | Lean 中的表述 |
 | --- | --- |
 | 平面 | `Plane := EuclideanSpace ℝ (Fin 2)` |
-| 有向面积 / 三点共线 | `cross`、`orient`（`Defs.lean`） |
-| 凸四边形 | `IsStrictlyConvexQuadrilateral`（简单四边形 + 四个三角形有向面积同号） |
+| 顶点依次为 `A,B,C,D` 的四边形 | `IsSimpleQuadrilateral A B C D`（顶点互异、两组对边不相交；不另设凸性条件） |
 | 对角线 `AC` 与 `BD` 交于 `E` | `IsSegmentIntersection E A C B D`（两条线段交点） |
 | `AD ∥ BC` | `AffineSubspace.Parallel line[ℝ,A,D] line[ℝ,B,C]` |
 | 圆 `ABE`、`CDE` | `(Affine.Simplex.mk ![A,B,E] …).circumsphere`（Mathlib 的外接圆） |
@@ -124,8 +123,7 @@ lake build
 
 * 第 4 题的答案用 `your_answer_to_problem4 : Set ℝ` 占位；`prop_problem4` 用
   “任意构型的 `AD/BC` 都在集合中”和“集合中每个值都能实现”两条来刻画“所有可能值”。
-  另外，`prop_problem4_part2` 中 `∃ (hQuadrilateral : …) (hE : …)` 的证明绑定是
-  构造 `Affine.Simplex.circumsphere` 所需要的（Mathlib 的 `Simplex.mk` 要求独立性证明）。
+  `problem4_affineIndependent` 从简单四边形、对角线相交和 `AD ∥ BC` 推出两组三点不共线，供 `Affine.Simplex.mk` 构造外接圆使用。题目不再单独假设仿射无关。
 * 第 5 题使用 0-based 分量（`Fin d`），平均值取在 `ℚ` 中。
 * 第 6 题 `F` 只对**可容许**的 `m` 元子集取最小值（`AdmissibleSubSet`：所有好序列在
   `K` 上的和都非负）；`F` 写成全函数，参数不合法（`m = 0` 或 `n ≤ m`）时约定返回 `0`，

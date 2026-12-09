@@ -111,119 +111,15 @@ open scoped EuclideanGeometry
 
 /-- 平面 `ℝ²`。 -/
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
-noncomputable section
-/-- 平面向量的叉积 `u × v = u₀ v₁ - u₁ v₀`（平行四边形有向面积的 2 倍）。 -/
-def cross (u v : Plane) : ℝ := u 0 * v 1 - u 1 * v 0
-
-/-- 三角形 `A B C` 的有向面积（2 倍）。 -/
-def orient (A B C : Plane) : ℝ := cross (B - A) (C - A)
-end
 
 /-- `A B C D` 是简单四边形：四个顶点互异，两组对边（所在线段）不相交。 -/
 def IsSimpleQuadrilateral (A B C D : Plane) : Prop :=
   Function.Injective ![A, B, C, D] ∧ Disjoint (segment ℝ A B) (segment ℝ C D) ∧
     Disjoint (segment ℝ B C) (segment ℝ A D)
 
-/-- `A B C D` 是严格凸四边形：为简单四边形，且四个三角形 `ABC`、`BCD`、`CDA`、`DAB`
-的有向面积同号且均非零（即顶点按逆时针或顺时针顺序处于凸位置）。 -/
-def IsStrictlyConvexQuadrilateral (A B C D : Plane) : Prop :=
-  IsSimpleQuadrilateral A B C D ∧
-    0 < orient A B C * orient B C D ∧ 0 < orient B C D * orient C D A ∧
-      0 < orient C D A * orient D A B
-
 /-- `P` 是两条线段 `AB` 与 `CD` 的交点（`P` 同时落在两条线段上）。 -/
 def IsSegmentIntersection (P : Plane) (A B C D : Plane) : Prop :=
   P ∈ segment ℝ A B ∩ segment ℝ C D
-
-/-! ### 叉积与有向面积的基本性质 -/
-
-@[simp]
-lemma cross_self (u : Plane) : cross u u = 0 := by
-  simp only [cross]
-  ring
-
-lemma cross_smul_smul (a b : ℝ) (u v : Plane) :
-    cross (a • u) (b • v) = a * b * cross u v := by
-  simp only [cross, PiLp.smul_apply, smul_eq_mul]
-  ring
-
-lemma cross_smul_left_self (a : ℝ) (u : Plane) : cross (a • u) u = 0 := by
-  simpa using cross_smul_smul a 1 u u
-
-/-- 三点共线时，其有向面积为 `0`。 -/
-lemma orient_eq_zero_of_collinear {A B C : Plane}
-    (h : Collinear ℝ ({A, B, C} : Set Plane)) : orient A B C = 0 := by
-  have hA : A ∈ ({A, B, C} : Set Plane) := by simp
-  rw [collinear_iff_of_mem hA] at h
-  obtain ⟨v, hv⟩ := h
-  obtain ⟨a, ha⟩ := hv B (by simp)
-  obtain ⟨b, hb⟩ := hv C (by simp)
-  have hAB : B - A = a • v := by rw [ha]; simp
-  have hAC : C - A = b • v := by rw [hb]; simp
-  rw [orient, hAB, hAC, cross_smul_smul, cross_self, mul_zero]
-
-/-- 若 `X` 在线段 `Y Z` 上，则三角形 `Y X Z` 的有向面积为 `0`。 -/
-lemma orient_eq_zero_of_mem_segment {X Y Z : Plane} (h : X ∈ segment ℝ Y Z) :
-    orient Y X Z = 0 := by
-  rw [segment_eq_image_lineMap] at h
-  obtain ⟨t, -, ht⟩ := h
-  have hXY : X - Y = t • (Z - Y) := by
-    rw [← ht]
-    have h := AffineMap.lineMap_vsub_left Y Z t
-    rw [vsub_eq_sub, vsub_eq_sub] at h
-    exact h
-  rw [orient, hXY]
-  exact cross_smul_left_self t (Z - Y)
-
-/-- 严格凸四边形两条对角线的交点，与任一对相邻顶点构成非退化三角形：
-`ABE` 与 `CDE` 都仿射无关（三点不共线）。 -/
-lemma AffineIndependentInStrictlyConvexQuadrilateral (A B C D E : Plane)
-    (hQuadrilateral : IsStrictlyConvexQuadrilateral A B C D)
-    (hE : IsSegmentIntersection E A C B D) :
-    AffineIndependent ℝ ![A, B, E] ∧ AffineIndependent ℝ ![C, D, E] := by
-  obtain ⟨-, h₁, h₂, h₃⟩ := hQuadrilateral
-  obtain ⟨hEAC, hEBD⟩ := hE
-  -- 四个三角形的有向面积均非零
-  have hABC : orient A B C ≠ 0 := (mul_ne_zero_iff.mp h₁.ne').1
-  have hBCD : orient B C D ≠ 0 := (mul_ne_zero_iff.mp h₁.ne').2
-  have hCDA : orient C D A ≠ 0 := (mul_ne_zero_iff.mp h₂.ne').2
-  have hDAB : orient D A B ≠ 0 := (mul_ne_zero_iff.mp h₃.ne').2
-  -- 交点不在任一顶点上
-  have hEA : E ≠ A := by
-    rintro rfl
-    rw [segment_symm ℝ B D] at hEBD
-    exact hDAB (orient_eq_zero_of_mem_segment hEBD)
-  have hEB : E ≠ B := by
-    rintro rfl
-    exact hABC (orient_eq_zero_of_mem_segment hEAC)
-  have hEC : E ≠ C := by
-    rintro rfl
-    exact hBCD (orient_eq_zero_of_mem_segment hEBD)
-  have hED : E ≠ D := by
-    rintro rfl
-    rw [segment_symm ℝ A C] at hEAC
-    exact hCDA (orient_eq_zero_of_mem_segment hEAC)
-  constructor
-  · -- `A`、`B`、`E` 不共线
-    rw [affineIndependent_iff_not_collinear_set]
-    intro hcol
-    have hBE : B ∈ line[ℝ, A, E] :=
-      hcol.mem_affineSpan_of_mem_of_ne (by simp) (by simp) (by simp) hEA.symm
-    have hCE : C ∈ line[ℝ, A, E] :=
-      (mem_segment_iff_wbtw.mp hEAC).right_mem_affineSpan_of_left_ne hEA.symm
-    refine hABC (orient_eq_zero_of_collinear ?_)
-    exact collinear_triple_of_mem_affineSpan_pair (left_mem_affineSpan_pair ℝ A E) hBE hCE
-  · -- `C`、`D`、`E` 不共线
-    rw [affineIndependent_iff_not_collinear_set]
-    intro hcol
-    have hDE : D ∈ line[ℝ, C, E] :=
-      hcol.mem_affineSpan_of_mem_of_ne (by simp) (by simp) (by simp) hEC.symm
-    have hBED : B ∈ line[ℝ, D, E] :=
-      (mem_segment_iff_wbtw.mp hEBD).left_mem_affineSpan_of_right_ne hED.symm
-    have hBCE : B ∈ line[ℝ, C, E] :=
-      (affineSpan_pair_le_of_left_mem hDE) hBED
-    refine hBCD (orient_eq_zero_of_collinear ?_)
-    exact collinear_triple_of_mem_affineSpan_pair hBCE (left_mem_affineSpan_pair ℝ C E) hDE
 
 /-! ## 第 5 题的公共定义 -/
 def SumOfIndex{d:ℕ}(S:Finset (Fin d→ℕ))(i:Fin d):ℕ:=

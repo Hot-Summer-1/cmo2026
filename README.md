@@ -54,8 +54,8 @@ cmo2026/
   | 1(2) | `problem1_part2`：`IsUpperBound C ∧ ∀ c < C, ¬ IsUpperBound c` | C 以 `your_answer_to_problem1_part2`（`sorry`）占位 |
   | 2 | `problem2` | `Int.gcd a (n!+1) = 1`，`n!+1 ∤ a^k − 1`（`1 ≤ k ≤ n²`） |
   | 3(1) | `problem3_part1` | `∃ P, ∀ k, 2(k+100)² ≤ a²+b² → ¬ ReachableJia a b k P` |
-  | 3(2) | `problem3_part2` | `∃ Q, Q₁²+Q₂² ≤ a²+b² ∧ ∀ k, (k+100)²(a²+2ab−b²) ≤ 2a²(a+b)² → ¬ ReachableAny a b k Q` |
-  | 4 | `prop_problem4_part1 ∧ prop_problem4_part2`（`problem4`） | 凸四边形、`AD∥BC`、`IsSegmentIntersection`、`circumsphere` 等见 `Defs.lean`；答案 `your_answer_to_problem4 : Set ℝ` 用两条刻画 |
+  | 3(2) | `problem3_part2` | `∃ Q, Q₁²+Q₂² < a²+b² ∧ ∀ k, (k+100)²(a²+2ab−b²) ≤ 2a²(a+b)² → ¬ ReachableAny a b k Q` |
+  | 4 | `prop_problem4_part1 ∧ prop_problem4_part2`（`problem4`） | 按 `A,B,C,D` 排列的简单四边形、`AD∥BC`、`IsSegmentIntersection`、`circumsphere` 等见 `Defs.lean`；答案 `your_answer_to_problem4 : Set ℝ` 用两条刻画 |
   | 5 | `prop_problem5_part1 ∧ prop_problem5_part2`（`problem5`） | `S : Finset (Fin d → ℕ)`（0-based 分量），平均值在 `ℚ`；答案 `your_answer_to_problem5 d M : ℕ` |
   | 6 | `prop_problem6_part1 ∧ prop_problem6_part2`（`problem6`） | `F m n`（全函数，参数不合法即 `m = 0` 或 `n ≤ m` 时返回 `0`）= 可容许 `m` 元子集上 `sup ∑_{i∈K} x_i` 的最小值；`minOverM n` 为 `min_{1≤m≤n−1} F(m,n)` |
 
