@@ -1,30 +1,12 @@
-/-
-  2026 年（第 42 届）中国数学奥林匹克 第一天
-  题目的形式化陈述（只陈述问题，不给出证明）。
-
-  本工程依赖 Mathlib，并按需只导入用到的模块：
-  * `Mathlib.Data.Real.Basic`  — 实数 ℝ；
-  * `Mathlib.Algebra.Ring.Parity` — `Odd` / `Even`（用于第 3 题的“一奇一偶”）；
-  * 第 2 题额外导入 `Mathlib.Data.Nat.Factorial.Basic` — 阶乘 `n!`。
--/
 module
 
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Algebra.Ring.Parity
-public import Mathlib.Analysis.Convex.Between
-public import Mathlib.Analysis.Convex.Segment
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Geometry.Euclidean.Basic
-public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
-public import Mathlib.Geometry.Euclidean.Sphere.Basic
-public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
-public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Data.Finset.Powerset
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Fin.Basic
+public import Cmo2026.Problem6.Defs
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 set_option autoImplicit false
 
@@ -32,114 +14,6 @@ set_option autoImplicit false
 
 namespace CMO2026
 
-/-! ## 第 1 题的公共定义 -/
-
-/-- 正整数数列（下标从 1 开始，只要求 `n ≥ 1` 处为正）。 -/
-def IsPosSeq (a : ℕ → ℕ) : Prop :=
-  ∀ n : ℕ, 1 ≤ n → 1 ≤ a n
-
-/-- 好数列 `{a_n}`：
-    `a_{n+1} = a_n - 1`（当 `a_n > 1`），否则 `a_{n+1} = n`。 -/
-def IsGood (a : ℕ → ℕ) : Prop :=
-  IsPosSeq a ∧
-    ∀ n : ℕ, 1 ≤ n → a (n + 1) = if 1 < a n then a n - 1 else n
-
-/-- 前 `t` 项之和 `a_1 + a_2 + ⋯ + a_t`。 -/
-def prefixSum (a : ℕ → ℕ) (t : ℕ) : ℕ :=
-  (Finset.range (t)).sum (fun i => a (i + 1))
-
-/-- 题设条件：`m, t ≥ 2`，且存在好数列 `{a_n}` 使 `a_1 = m` 且
-    `t * m = a_1 + a_2 + ⋯ + a_t`（即 `m = (1/t)(a_1 + ⋯ + a_t)`）。 -/
-def Admissible (m t : ℕ) : Prop :=
-  2 ≤ m ∧ 2 ≤ t ∧
-    ∃ a : ℕ → ℕ, IsGood a ∧ a 1 = m ∧ t * m = prefixSum a t
-
-/-- 第 1 题 (2) 中“上界”的含义：实数 `c` 使得一切可行 `(m, t)` 都满足 `t ≤ c * m`。 -/
-def IsUpperBound (c : ℝ) : Prop :=
-  ∀ m t : ℕ, Admissible m t → (t : ℝ) ≤ c * (m : ℝ)
-
-
-/-! ## 第 3 题的公共定义 -/
-
-/-- 平面整点。跳跃位移都是整向量，非整点不可能被跳到。 -/
-abbrev Point : Type := ℤ × ℤ
-
-/-- 一次甲跳跃的四种位移。 -/
-def jiaMoves (a b : ℤ) : List Point :=
-  [(a, b), (-b, a), (-a, -b), (b, -a)]
-
-/-- 一次乙跳跃的四种位移。 -/
-def yiMoves (a b : ℤ) : List Point :=
-  [(b, a), (-a, b), (-b, -a), (a, -b)]
-
-/-- 位移 `s` 是某一次甲跳跃。 -/
-def IsJiaStep (a b : ℤ) (s : Point) : Prop :=
-  s ∈ jiaMoves a b
-
-/-- 位移 `s` 是某一次乙跳跃。 -/
-def IsYiStep (a b : ℤ) (s : Point) : Prop :=
-  s ∈ yiMoves a b
-
-/-- 一串位移的坐标和（起点为原点）。 -/
-def sumPoints : List Point → Point
-  | [] => (0, 0)
-  | p :: ps => (p.1 + (sumPoints ps).1, p.2 + (sumPoints ps).2)
-
-/-- 用任意次乙跳跃和不超过 `k` 次甲跳跃，可以从原点跳到 `P`。 -/
-def ReachableJia (a b : ℤ) (k : ℕ) (P : Point) : Prop :=
-  ∃ jia yi : List Point,
-    jia.length ≤ k ∧
-      (∀ s ∈ jia, IsJiaStep a b s) ∧
-      (∀ s ∈ yi, IsYiStep a b s) ∧
-      sumPoints (jia ++ yi) = P
-
-/-- 用不超过 `k` 次跳跃（甲、乙任意搭配），可以从原点跳到 `P`。 -/
-def ReachableAny (a b : ℤ) (k : ℕ) (P : Point) : Prop :=
-  ∃ jia yi : List Point,
-    jia.length + yi.length ≤ k ∧
-      (∀ s ∈ jia, IsJiaStep a b s) ∧
-      (∀ s ∈ yi, IsYiStep a b s) ∧
-      sumPoints (jia ++ yi) = P
-
-/-- `a, b` 一奇一偶。 -/
-def OneOddOneEven (a b : ℤ) : Prop :=
-  (Odd a ∧ Even b) ∨ (Even a ∧ Odd b)
-
-/-! ## 第 4 题：平面几何 ##-/
-
-open scoped EuclideanGeometry
-
-/-- 平面 `ℝ²`。 -/
-abbrev Plane := EuclideanSpace ℝ (Fin 2)
-
-/-- `A B C D` 是简单四边形：四个顶点互异，两组对边（所在线段）不相交。 -/
-def IsSimpleQuadrilateral (A B C D : Plane) : Prop :=
-  Function.Injective ![A, B, C, D] ∧ Disjoint (segment ℝ A B) (segment ℝ C D) ∧
-    Disjoint (segment ℝ B C) (segment ℝ A D)
-
-/-- `P` 是两条线段 `AB` 与 `CD` 的交点（`P` 同时落在两条线段上）。 -/
-def IsSegmentIntersection (P : Plane) (A B C D : Plane) : Prop :=
-  P ∈ segment ℝ A B ∩ segment ℝ C D
-
-/-! ## 第 5 题的公共定义 -/
-def SumOfIndex{d:ℕ}(S:Finset (Fin d→ℕ))(i:Fin d):ℕ:=
-  S.sum (fun v=>v i)
-def AvgOfIndex{d:ℕ}(S:Finset (Fin d→ℕ))(i:Fin d):ℚ:=
-  ((SumOfIndex S i):ℚ)/S.card
-/-- 第 5 题的平均值条件：前 `d-1` 个分量（0-based 下标 `i.val ≠ d-1`）的平均值
-    不超过 `M`，最后一个分量（`i.val = d-1`）的平均值不超过 `3M+1`。 -/
-def IsGoodSet {d : ℕ} (M : ℕ) (S : Finset (Fin d → ℕ)) : Prop :=
-  (∀ i : Fin d, i.val ≠ d - 1 → AvgOfIndex S i ≤ (M : ℚ)) ∧
-  (∀ i : Fin d, i.val = d - 1 → AvgOfIndex S i ≤ ((3 * M + 1 : ℕ) : ℚ))
-
-/-! ## 第 6 题的公共定义 -/
-noncomputable def SumOfFinSeq {n:ℕ}(S : Fin n → ℝ) (f:ℝ→ℝ):ℝ :=
-  Finset.univ.sum (fun i:Fin n=>f (S (i)))
-def IsGoodFinSeq {n:ℕ}(S: Fin n→ℝ):Prop:=
-  Antitone S∧SumOfFinSeq S id =0∧
-  SumOfFinSeq S (fun x=>x^2)=1
-noncomputable def SetOfGoodFinSeq(n:ℕ):Set (Fin n→ℝ):=
-  {f:Fin n→ℝ | IsGoodFinSeq f}
 lemma SetOfGoodFinSeqNonEmpty(n:ℕ)(hn:2≤n):(SetOfGoodFinSeq n).Nonempty:= by
   let f:=(fun i:Fin n=>if i = ⟨0,by omega⟩ then Real.sqrt (1/2) else if i=⟨n-1,by omega⟩ then -Real.sqrt (1/2) else 0)
   use f
@@ -229,21 +103,6 @@ lemma SetOfGoodFinSeqNonEmpty(n:ℕ)(hn:2≤n):(SetOfGoodFinSeq n).Nonempty:= by
           have hc : (Real.sqrt (1 / 2)) ^ 2 = 1 / 2 := Real.sq_sqrt (by norm_num)
           rw [hc, ← add_div, add_self_div_two]
 
-
-noncomputable def SumOfSubFinSeq{n:ℕ}(S:Fin n→ℝ)(K:Finset (Fin n)):=
-  K.sum (fun i=>S i)
-
-noncomputable def SetOfSumOfSubFinSeq{n:ℕ}(K:Finset (Fin n)):Set ℝ:=
-  {SumOfSubFinSeq S K | S∈SetOfGoodFinSeq n}
-def AdmissibleSubSet{n:ℕ}(K:Finset (Fin n)):Prop:=
-  ∀(f:Fin n→ℝ),IsGoodFinSeq f→SumOfSubFinSeq f K≥0
-
-/-- 前 `m` 个下标 `{0, …, m-1}` 作为 `Fin n` 的子集（要求 `m ≤ n`）。 -/
-def firstIndices {m n : ℕ} (h : m ≤ n) : Finset (Fin n) :=
-  (Finset.univ : Finset (Fin m)).map
-    ⟨fun i => ⟨i.val, lt_of_lt_of_le i.isLt h⟩,
-      fun i j hij => Fin.ext (by simpa using congrArg Fin.val hij)⟩
-
 /-- 一个下标属于 `firstIndices h` 当且仅当它的数值小于 `m`。 -/
 lemma mem_firstIndices {m n : ℕ} (h : m ≤ n) {i : Fin n} :
     i ∈ firstIndices h ↔ i.val < m := by
@@ -319,6 +178,7 @@ lemma exists_admissibleSubSet {m n : ℕ} (hm : m < n) :
     ∃ K : Finset (Fin n), K.card = m ∧ AdmissibleSubSet K :=
   ⟨firstIndices (Nat.le_of_lt hm), firstIndices_card (Nat.le_of_lt hm),
     firstIndices_admissible hm⟩
+
 /-- 好数列的每一项都不超过 `1`：各项平方和为 `1`，故单项平方不超过 `1`。 -/
 lemma IsGoodFinSeq_apply_le_one {n : ℕ} {S : Fin n → ℝ} (hS : IsGoodFinSeq S) (i : Fin n) :
     S i ≤ 1 := by
@@ -352,26 +212,16 @@ lemma BddAboveSetOfSumOfSubFinSeq {n : ℕ} (K : Finset (Fin n)) :
           simpa using Finset.card_le_card (Finset.subset_univ K)
         exact_mod_cast hcard
 
-noncomputable def SmallestUpperBoundOfSumOfSubFinSeq{n:ℕ}(K:Finset (Fin n)):ℝ:=
-  sSup (SetOfSumOfSubFinSeq K)
-/-- 所有**可容许**的 `m` 元子集 `K` 对应的 `sup ∑_{i∈K} x_i` 组成的有限集。 -/
-noncomputable def SetOfSmallestUpperBoundOfAdmissibleSubSetWithCard(m:ℕ)(n:ℕ):Finset ℝ:= by
+/-- 合法参数下，取最小值的集合非空。 -/
+lemma F_candidates_nonempty {m n : ℕ} (hm : m < n) :
+    (SetOfSmallestUpperBoundOfAdmissibleSubSetWithCard m n).Nonempty := by
   classical
-  exact (((Finset.univ : Finset (Fin n)).powersetCard m).filter AdmissibleSubSet).image
-    SmallestUpperBoundOfSumOfSubFinSeq
-/-- 题中的 `F(m,n)`：在所有可容许的 `m` 元子集 `K` 上，`∑_{i∈K} x_i` 的上确界的最小值；
-    等价于“使题述命题成立的最小正实数 `C`”。
+  obtain ⟨K, hKcard, hKadm⟩ := exists_admissibleSubSet hm
+  unfold SetOfSmallestUpperBoundOfAdmissibleSubSetWithCard
+  rw [Finset.image_nonempty]
+  exact ⟨K, Finset.mem_filter.mpr
+    ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ K, hKcard⟩, hKadm⟩⟩
 
-    为便于使用，`F` 写成全函数：参数不合法（`m = 0` 或 `n ≤ m`）时约定返回 `0`。 -/
-noncomputable def F (m:ℕ)(n:ℕ):ℝ:=
-  if h1:m=0 then 0 else if h2:n≤m then 0 else
-  (SetOfSmallestUpperBoundOfAdmissibleSubSetWithCard m n).min' (by
-    classical
-    obtain ⟨K, hKcard, hKadm⟩ := exists_admissibleSubSet (not_le.mp h2)
-    unfold SetOfSmallestUpperBoundOfAdmissibleSubSetWithCard
-    rw [Finset.image_nonempty]
-    exact ⟨K, Finset.mem_filter.mpr
-      ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ K, hKcard⟩, hKadm⟩⟩)
 /-- `F(m,n)` 恒为正：对 `1 ≤ m < n` 有 `0 < F m n`。
 
 证明用尖峰（归一化）序列 `x`：令 `v i0 = n-1`（其中 `i0 = 0`）、其余 `v i = -1`，
@@ -523,9 +373,8 @@ lemma F_pos (m n : ℕ) (h1 : 1 ≤ m) (h2 : m < n) : 0 < F m n := by
     exact lt_of_lt_of_le hpos hle
   -- 目标：`F` 是这些上确界的最小值
   unfold F
-  split_ifs with h1 h2
-  omega
-  omega
+  dsimp only
+  rw [dite_eq_left ⟨h1, h2, F_candidates_nonempty h2⟩]
   rw [Finset.lt_min'_iff]
   intro b hb
   unfold SetOfSmallestUpperBoundOfAdmissibleSubSetWithCard at hb
@@ -537,16 +386,11 @@ lemma F_pos (m n : ℕ) (h1 : 1 ≤ m) (h2 : m < n) : 0 < F m n := by
   obtain ⟨-, hKcard⟩ := hKpw
   exact hKpos K hKcard hKadm
 
-noncomputable def ImageOfF(n:ℕ):Finset ℝ:=(Finset.Ico 1 n).image (fun m => F m n)
-
 lemma ImageOfFNonEmpty(n:ℕ)(hn:n≥2):(ImageOfF n).Nonempty:=by
   unfold ImageOfF
   rw[Finset.image_nonempty]
   use 1
   rw[Finset.mem_Ico]
   omega
-/-- `min_{1 ≤ m ≤ n-1} F(m,n)`；`n < 2` 时 `ImageOfF n` 为空，约定取 `0`。 -/
-noncomputable def minOverM(n:ℕ):ℝ:=
-  if h : 2 ≤ n then (ImageOfF n).min' (ImageOfFNonEmpty n h) else 0
 
 end CMO2026

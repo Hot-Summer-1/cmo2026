@@ -43,8 +43,9 @@ cmo2026/
   lake build
   ```
 
-- 文件：`Cmo2026/Defs.lean`（公共定义：第 1–6 题）、`Problem1.lean` … `Problem6.lean`；
-  根模块 `Cmo2026.lean`（`all_problems` 汇总六题）。
+- 每题独立组织。以第 4 题为例，`Cmo2026/Problem4/Defs.lean` 存放定义，
+  `Cmo2026/Problem4/Lemmas.lean` 存放引理，`Cmo2026/Problem4.lean` 存放题目陈述。
+  根模块 `Cmo2026.lean` 用 `all_problems` 汇总六题。
 - 覆盖两日全部六题（第 1–3 题、第 4–6 题），均为陈述。
 - 对应关系：
 
@@ -55,7 +56,7 @@ cmo2026/
   | 2 | `problem2` | `Int.gcd a (n!+1) = 1`，`n!+1 ∤ a^k − 1`（`1 ≤ k ≤ n²`） |
   | 3(1) | `problem3_part1` | `∃ P, ∀ k, 2(k+100)² ≤ a²+b² → ¬ ReachableJia a b k P` |
   | 3(2) | `problem3_part2` | `∃ Q, Q₁²+Q₂² < a²+b² ∧ ∀ k, (k+100)²(a²+2ab−b²) ≤ 2a²(a+b)² → ¬ ReachableAny a b k Q` |
-  | 4 | `prop_problem4_part1 ∧ prop_problem4_part2`（`problem4`） | 按 `A,B,C,D` 排列的简单四边形、`AD∥BC`、`IsSegmentIntersection`、`circumsphere` 等见 `Defs.lean`；答案 `your_answer_to_problem4 : Set ℝ` 用两条刻画 |
+  | 4 | `prop_problem4_part1 ∧ prop_problem4_part2`（`problem4`） | 简单四边形和线段交点见 `Problem4/Defs.lean`，平行与外接圆条件见 `Problem4.lean`。两条命题刻画答案 `your_answer_to_problem4 : Set ℝ` |
   | 5 | `prop_problem5_part1 ∧ prop_problem5_part2`（`problem5`） | `S : Finset (Fin d → ℕ)`（0-based 分量），平均值在 `ℚ`；答案 `your_answer_to_problem5 d M : ℕ` |
   | 6 | `prop_problem6_part1 ∧ prop_problem6_part2`（`problem6`） | `F m n`（全函数，参数不合法即 `m = 0` 或 `n ≤ m` 时返回 `0`）= 可容许 `m` 元子集上 `sup ∑_{i∈K} x_i` 的最小值；`minOverM n` 为 `min_{1≤m≤n−1} F(m,n)` |
 

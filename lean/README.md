@@ -3,21 +3,21 @@
 本工程用 Lean 4 + Lake 把两日六道题的形式化**陈述**写出来。只陈述命题，
 不证明：题目的主定理（`problem1` … `problem6`）以及“答案常量”都以 `sorry` 收尾，
 `lake build` 会编译通过并给出 `declaration uses 'sorry'` 警告，这是预期行为；
-公共定义所需的辅助引理（如 `F_pos`）则给出了完整证明。
+第 4、6 题的辅助引理（如 `problem4_affineIndependent`、`F_pos`）已有完整证明。
 
 本工程使用 **Mathlib**（按需只导入用到的模块），主要涉及：
 
 | 模块 | 用途 |
 | --- | --- |
 | `Mathlib.Basic.Real.Basic` | 实数 `ℝ` |
-| `Mathlib.Data.Nat.Factorial.Basic` | 阶乘 `n!`（第 2 题，由 `Problem2.lean` 额外导入） |
-| `Mathlib.Algebra.Ring.Parity` | `Odd` / `Even`（第 3 题“一奇一偶”） |
+| `Mathlib.Data.Nat.Factorial.Basic` | 阶乘 `n!`（第 2 题） |
+| `Mathlib.Algebra.Ring.Int.Parity` | `Odd` / `Even`（第 3 题“一奇一偶”） |
 | `Mathlib.Analysis.Convex.Between`、`Mathlib.Analysis.Convex.Segment` | 线段与凸性（第 4 题） |
 | `Mathlib.Analysis.InnerProductSpace.PiL2` | `EuclideanSpace ℝ (Fin 2)`（第 4 题） |
-| `Mathlib.Geometry.Euclidean.Basic`、`…Sphere.Basic` | 平面几何、球/外接圆（第 4 题） |
+| `Mathlib.Geometry.Euclidean.Circumcenter` | 外接圆（第 4 题） |
 | `Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic` | 仿射子空间与平行（第 4 题） |
-| `Mathlib.Algebra.BigOperators.…` | 有限和（第 5、6 题） |
-| `Mathlib.Data.Finset.Powerset`、`Mathlib.Data.Finset.Card`、`Mathlib.Data.Fin.Basic` | 子集、基数与下标（第 5、6 题） |
+| `Mathlib.Algebra.BigOperators.…` | 有限和（第 1、5、6 题） |
+| `Mathlib.Data.Finset.Powerset`、`Mathlib.Data.Finset.Card`、`Mathlib.Data.Fintype.Fin` | 子集、基数与下标（第 5、6 题） |
 
 第 3 题**不使用实数**：题中的根式与距离条件都等价地化成了整数不等式，见下文。
 
@@ -34,14 +34,17 @@ lean/
 ├── Cmo2026.lean         # 根模块（import 全部题目，all_problems 汇总）
 ├── README.md
 └── Cmo2026/
-    ├── Defs.lean        # 公共定义：第 1–6 题
-    ├── Problem1.lean    # 第 1 题 (1)(2)
-    ├── Problem2.lean    # 第 2 题
-    ├── Problem3.lean    # 第 3 题 (1)(2)
-    ├── Problem4.lean    # 第 4 题（求 AD/BC 的所有可能值）
-    ├── Problem5.lean    # 第 5 题（求 |S| 的最大值）
-    └── Problem6.lean    # 第 6 题（F(20,26) 与 min F 的上界）
+    ├── Problem4.lean    # 第 4 题的答案占位、命题与主定理
+    ├── Problem4/
+    │   ├── Defs.lean    # 平面、简单四边形与线段交点的定义
+    │   └── Lemmas.lean  # 构造外接圆所需的不共线性引理
+    └── …                # 其余五题采用相同结构
 ```
+
+每题只导入本题所需的模块。例如，`Cmo2026.Problem4` 导入
+`Cmo2026.Problem4.Lemmas`，后者再导入 `Cmo2026.Problem4.Defs`。
+暂时没有引理的题目也保留 `Lemmas.lean`，仅转导出本题的定义。
+各题的声明沿用 `CMO2026` 命名空间。
 
 ## 构建
 
@@ -65,7 +68,7 @@ lake build
 | `a_1 + ⋯ + a_t` | `prefixSum a t = (Finset.range t).sum (fun i => a (i+1))` |
 | `a_1 = m = (1/t)(a_1+⋯+a_t)` | `t * m = prefixSum a t` 且 `a 1 = m`（`Admissible`） |
 | (1) `t ≥ (5/2) m` | `5 * m ≤ 2 * t`（`ℕ` 上与原式等价：`2t ≥ 5m`） |
-| (2) “最小的实数 C 使 t ≤ C m” | `IsUpperBound C := ∀ m t, Admissible m t → (t:ℝ) ≤ C * m`（定义在 `Defs.lean`）；答案常量 `your_answer_to_problem1_part2 : ℝ`（`sorry` 占位）；定理断言 `IsUpperBound C ∧ ∀ c < C, ¬ IsUpperBound c` |
+| (2) “最小的实数 C 使 t ≤ C m” | `IsUpperBound C := ∀ m t, Admissible m t → (t:ℝ) ≤ C * m`（定义在 `Problem1/Defs.lean`）；答案常量 `your_answer_to_problem1_part2 : ℝ`（`sorry` 占位）；定理断言 `IsUpperBound C ∧ ∀ c < C, ¬ IsUpperBound c` |
 | `n!` | Mathlib 的 `Nat.factorial`（`n.factorial`） |
 | `a` 与 `n!+1` 互质 | `Int.gcd a ((n.factorial : ℤ) + 1) = 1` |
 | `n!+1` 不是 `a^k-1` 的倍数 | `¬ (((n.factorial : ℤ) + 1) ∣ a ^ k - 1)` |
@@ -90,8 +93,7 @@ lake build
   `k ≤ √((a²+b²)/2) − 100 ⇔ 2(k+100)² ≤ a²+b²`；
   `k ≤ √2·a(a+b)/√(a²+2ab−b²) − 100 ⇔ (k+100)²(a²+2ab−b²) ≤ 2a²(a+b)²`；
   `dist(Q,0) < √(a²+b²) ⇔ Q₁²+Q₂² < a²+b²`。
-  因此第 3 题的陈述里不出现实数；`Problem3.lean` 自身也不导入任何 Mathlib 模块
-  （只依赖 `Cmo2026.Defs`）。
+  因此第 3 题只需在 `Problem3/Defs.lean` 中导入整数奇偶性模块。
 
 ## 形式化约定与说明（第 4–6 题）
 

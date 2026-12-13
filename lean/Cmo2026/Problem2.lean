@@ -9,8 +9,7 @@
 -/
 module
 
-public import Cmo2026.Defs
-public import Mathlib.Data.Nat.Factorial.Basic
+public import Cmo2026.Problem2.Lemmas
 
 set_option autoImplicit false
 

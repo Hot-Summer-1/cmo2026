@@ -24,7 +24,7 @@
 -/
 module
 
-public import Cmo2026.Defs
+public import Cmo2026.Problem3.Lemmas
 
 set_option autoImplicit false
 
@@ -69,3 +69,5 @@ theorem problem3:
   constructor
   · exact problem3_part1 a b ha hb hba hcop hpar
   · exact problem3_part2 a b ha hb hba hcop hpar
+
+end CMO2026
