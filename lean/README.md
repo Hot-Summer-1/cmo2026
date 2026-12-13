@@ -1,7 +1,7 @@
 # 2026 年（第 42 届）中国数学奥林匹克 · Lean 4 形式化陈述
 
-本工程用 Lean 4 + Lake 把两日六道题的形式化**陈述**写出来。只陈述命题，
-不证明：题目的主定理（`problem1` … `problem6`）以及“答案常量”都以 `sorry` 收尾，
+本工程用 Lean 4 + Lake 形式化正赛六题与加赛四题的**陈述**。
+各题的待证结论和答案常量使用 `sorry` 占位，
 `lake build` 会编译通过并给出 `declaration uses 'sorry'` 警告，这是预期行为；
 第 4、6 题的辅助引理（如 `problem4_affineIndependent`、`F_pos`）已有完整证明。
 
@@ -13,8 +13,9 @@
 | `Mathlib.Data.Nat.Factorial.Basic` | 阶乘 `n!`（第 2 题） |
 | `Mathlib.Algebra.Ring.Int.Parity` | `Odd` / `Even`（第 3 题“一奇一偶”） |
 | `Mathlib.Analysis.Convex.Between`、`Mathlib.Analysis.Convex.Segment` | 线段与凸性（第 4 题） |
-| `Mathlib.Analysis.InnerProductSpace.PiL2` | `EuclideanSpace ℝ (Fin 2)`（第 4 题） |
-| `Mathlib.Geometry.Euclidean.Circumcenter` | 外接圆（第 4 题） |
+| `Mathlib.Analysis.InnerProductSpace.PiL2` | `EuclideanSpace ℝ (Fin 2)`（第 4、10 题） |
+| `Mathlib.Geometry.Euclidean.Circumcenter` | 外接圆（第 4、10 题） |
+| `Mathlib.Geometry.Euclidean.Incenter.Basic` | 内切圆（第 10 题） |
 | `Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic` | 仿射子空间与平行（第 4 题） |
 | `Mathlib.Algebra.BigOperators.…` | 有限和（第 1、5、6 题） |
 | `Mathlib.Data.Finset.Powerset`、`Mathlib.Data.Finset.Card`、`Mathlib.Data.Fintype.Fin` | 子集、基数与下标（第 5、6 题） |
@@ -31,18 +32,21 @@ lean/
 ├── lakefile.lean        # Lake 构建脚本（require mathlib）
 ├── lean-toolchain       # leanprover/lean4:v4.37.0-rc1（与 Mathlib 对应）
 ├── lake-manifest.json   # 依赖锁定（mathlib 及各依赖的具体 commit）
-├── Cmo2026.lean         # 根模块（import 全部题目，all_problems 汇总）
+├── Cmo2026.lean         # 根模块，导入十题，分别汇总正赛和加赛
 ├── README.md
 └── Cmo2026/
-    ├── Problem4.lean    # 第 4 题的答案占位、命题与主定理
-    ├── Problem4/
-    │   ├── Defs.lean    # 平面、简单四边形与线段交点的定义
-    │   └── Lemmas.lean  # 构造外接圆所需的不共线性引理
-    └── …                # 其余五题采用相同结构
+    ├── Geometry/
+    │   ├── Defs.lean    # 平面、三角形、简单四边形与线段交点
+    │   └── Lemmas.lean  # 由对边平行及对角线相交推出不共线
+    ├── Problem10.lean   # 加赛第 4 题的答案占位、命题与主定理
+    ├── Problem10/
+    │   ├── Defs.lean    # 满足条件的点 P 组成的集合
+    │   └── Lemmas.lean  # 本题辅助引理
+    └── …                # 其余九题采用相同结构
 ```
 
-每题只导入本题所需的模块。例如，`Cmo2026.Problem4` 导入
-`Cmo2026.Problem4.Lemmas`，后者再导入 `Cmo2026.Problem4.Defs`。
+第 4、10 题共用 `Cmo2026.Geometry.Defs`。第 4 题还导入了 `Cmo2026.Geometry.Lemmas`，
+并保留 `problem4_affineIndependent` 作为 `IsSimpleQuadrilateral.affineIndependent_of_parallel` 的别名。
 暂时没有引理的题目也保留 `Lemmas.lean`，仅转导出本题的定义。
 各题的声明沿用 `CMO2026` 命名空间。
 
@@ -131,3 +135,19 @@ lake build
   `K` 上的和都非负）；`F` 写成全函数，参数不合法（`m = 0` 或 `n ≤ m`）时约定返回 `0`，
   `F_pos` 证明合法参数下 `F > 0`。`minOverM` 是 `ImageOfF n` 的最小值，
   `n < 2` 时 `ImageOfF n` 为空，约定取 `0`。
+
+## 加赛（第 7–10 题）
+
+根模块保留正赛的 `all_problems`，用 `tiebreaker_problems` 汇总加赛四题。
+
+| 加赛题号 | Lean 陈述 | 形式化约定 |
+| --- | --- | --- |
+| 1 | `problem7` | 在 `mnFinset` 上取实数绝对误差的最小值 |
+| 2 | `problem8` | `OK8 n` 表示存在 100 个格点，能在曼哈顿距离 n 内覆盖整个格点集 |
+| 3 | `problem9` | 对每个 `r ≥ 3`，求使 `OK9 r C` 成立的最小实数 C |
+| 4 | `problem10` | 在三边长度两两不同的三角形中，求 `problem10Points t` 的最大基数 |
+
+`PlaneTriangle` 使用 Mathlib 的 `Affine.Triangle ℝ Plane`，自带三个顶点不共线的条件。
+对每个顶点，第二交点必须不同于该顶点，且同时位于过该顶点和 P 的直线以及原外接圆上。
+两个三角形的 `insphere` 相等表示内切圆的圆心和半径都相同。
+点集只记录 P。`encard` 将无限集的基数记作 `⊤`，因此自然数上界同时保证点集有限。

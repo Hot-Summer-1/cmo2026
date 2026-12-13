@@ -1,7 +1,6 @@
 module
 
 public import Cmo2026.Problem4.Lemmas
-public import Mathlib.Geometry.Euclidean.Circumcenter
 
 set_option autoImplicit false
 

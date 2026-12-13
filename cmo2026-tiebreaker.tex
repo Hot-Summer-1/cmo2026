@@ -1,0 +1,53 @@
+% 2026 年(第 42 届)中国数学奥林匹克 加赛
+% 排版: 使用 XeLaTeX 编译; 正文标点统一为半角, 仅标题保留全角
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\geometry{left=2.8cm,right=2.8cm,top=2.8cm,bottom=2.8cm}
+\usepackage{enumitem}
+
+\linespread{1.25}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries 2026 年（42 届）中国数学奥林匹克}\\[6pt]
+  {\Large\bfseries 加赛}
+\end{center}
+
+\vspace{1em}
+
+\noindent\textbf{1.}\;求
+\[
+    \min_{\substack{m,n\in \mathrm{Z}_+ \\ m\le42,n\le2026}}\left|\frac{n}{m}-\left(\sqrt{20}+\sqrt{26}\right)\right|
+\]
+
+\vspace{1.6em}
+
+\noindent\textbf{2.}\;设\(S=\left\{(x,y)\in\mathrm{Z}^2\mid 0\le x\le 100, 0\le y\le 100\right\}\).求最小的非负整数\(n\),使得存在\(S\)的一个\(100\)元子集\(T\),
+并且对任意\((x_1,y_1)\in S\),总能在\(T\)中找到\((x_2,y_2)\),满足
+\[
+    |x_1-x_2|+|y_1-y_2|\le n.
+\]
+
+\vspace{1.6em}
+
+\noindent\textbf{3.}\;设\(r\)为不小于\(3\)的整数.求最小的实数\(C_r\),使得任取整数\(m\ge3\)和正整数\(x_1,x_2,\cdots,x_m\),均有
+\[
+    \sum_{i=1}^{m}\binom{x_i}{r}\sum_{\substack{1\le j<k\le m\\j\ne i,k\ne i}}x_jx_k\le C_r\left(x_1+x_2+\cdots+x_m\right)^{r+2}.
+\]
+约定\(x_i<r\)时,\(\binom{x_i}{r}=0\).
+
+\vspace{1.6em}
+
+\noindent\textbf{4.}\;设\(\triangle ABC\)的三边长度两两不等.设有\(m\)个不同的点\(P\)满足下列条件:
+\begin{enumerate}[label=(\arabic*)]
+  \item 点\(P\)不在\(\triangle ABC\)的外接圆上;
+  \item 直线\(AP,BP,CP\)各与\(\triangle ABC\)的外接圆有两个不同的交点.记异于\(A,B,C\)的交点为\(A',B',C'\),且\(\triangle A'B'C'\)与\(\triangle ABC\)有公共内切圆.
+\end{enumerate}
+在所有这样的三角形中,求\(m\)的最大值.
+
+\end{document}
